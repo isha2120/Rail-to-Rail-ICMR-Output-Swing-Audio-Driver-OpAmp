@@ -3,7 +3,7 @@
 🗃️ Constant-g<sub>m</sub> two-stage RRIO op amp | Cadence Virtuoso, Spectre, SCL 180 nm CMOS
 📌 Analog Devices (ADI) – IIT Gandhinagar Mentorship Program | Prof. Tarun Kumar Agrawal (IIT Gandhinagar) and Staff Analog Design Engineer Aviral Singhal (ADI)
 🗓️ Oct '26 – Nov '26
-📄 [Final report (PDF)](docs/Final_Report.pdf) | [First-cut report (PDF)](docs/First_Cut_Report.pdf)
+📄 [Detailed report (PDF)](docs/Detailed_Report.pdf)
 
 A two-stage **rail-to-rail input/output CMOS operational amplifier** in SCL 180 nm CMOS at a 1.8 V supply, designed as the driver of a battery-powered audio system. It uses complementary differential pairs, constant-g<sub>m</sub> current control, a folded-cascode summing stage and a feed-forward class-AB output stage with cascoded Miller compensation. Developed for EE 651 CMOS Analog IC Design at IIT Gandhinagar under the ADI mentorship program.
 
