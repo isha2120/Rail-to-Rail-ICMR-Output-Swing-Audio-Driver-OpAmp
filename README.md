@@ -9,68 +9,78 @@ A two-stage **rail-to-rail input/output CMOS operational amplifier** in SCL 180 
 
 Team: Ineesha Sankar and Anuj Choithani (all design, sizing, simulation and documentation done jointly, for the entire circuit).
 
+**Sources.** The overall topology is that of Hogervorst et al. [1, Fig. 3], and the techniques used in each block are from the papers cited where they appear. Our work is the adaptation of this topology to a 1.8 V supply and a 2 kΩ, 50–100 pF load: the choice of specifications, the g<sub>m</sub>/I<sub>D</sub> sizing of every device, the derivation of the constant-g<sub>m</sub> mirror ratio from simulated device data, the placement of the current-switch voltages, and all simulations. All figures in this README are our own drawings and Spectre results.
+
 ## Highlights
 
-- Designed a two-stage **rail-to-rail input/output CMOS op amp** in SCL 180 nm CMOS at a 1.8 V supply, using complementary differential pairs, constant-g<sub>m</sub> current control, a folded-cascode summing stage and a feed-forward class-AB output stage.
-- Applied the **g<sub>m</sub>/I<sub>D</sub> methodology** for transistor sizing and derived a **1:2.1 current-mirror ratio** from simulated device characteristics, keeping the input transconductance constant within **10 %** across the 0.05–1.75 V input range.
+- Designed a two-stage **rail-to-rail input/output CMOS op amp** in SCL 180 nm CMOS at a 1.8 V supply, using complementary differential pairs, constant-g<sub>m</sub> current control, a folded-cascode summing stage and a feed-forward class-AB output stage, based on the topology of [1].
+- Applied the **g<sub>m</sub>/I<sub>D</sub> methodology** [8] for transistor sizing and derived a **1:2.1 current-mirror ratio** from simulated device characteristics, keeping the input transconductance constant within **10 %** across the 0.05–1.75 V input range.
 - Achieved **79.3 dB** DC gain, **83.4°** phase margin, **7.98 MHz** unity-gain frequency and **0.0048 %** THD, with buffer error below 0.184 mV and 539 µA supply current while driving a 2 kΩ load with 50 pF to 100 pF capacitance.
 
 ## Specifications
 
-The amplifier is evaluated in unity-gain feedback (output tied to the inverting input), so it operates as a voltage buffer. The input range, output swing and load are given. Every other target is derived from the audio application or taken from IEEE papers using the same topology and the same key specification.
+The amplifier is evaluated in unity-gain feedback (output tied to the inverting input), so it operates as a voltage buffer. The input range, output swing and load are given. Every other target is either derived from the audio application or taken from IEEE papers with the same topology and key specification, as listed in the last column.
 
 | Parameter | Target | Basis |
 |---|---|---|
 | Supply voltage | 1.8 V | Given |
 | ICMR and output swing | 0.05 V to 1.75 V | Given (key specification) |
 | Load | R<sub>L</sub> = 2 kΩ to V<sub>DD</sub>/2, C<sub>L</sub> = 50 pF to 100 pF | Given |
-| Buffer error \|V<sub>out</sub> − V<sub>in</sub>\| | ≤ 1 mV | Offset of a trimmed CMOS op amp (ADI MT-037) |
-| Buffer gain flatness | ≤ 0.05 dB up to 500 kHz | Audio band (20 kHz) with margin |
-| Unity-gain frequency | ≥ 5 MHz | Needed for the flatness target (f<sub>u</sub> ≥ 4.65 MHz) |
-| Phase margin | ≥ 60° | 65°–66° in comparable designs |
-| DC open-loop gain | ≥ 70 dB | Limited by R<sub>L</sub>, 73–74 dB at 1 kΩ in comparable designs |
-| G<sub>m</sub> variation over the input range | ≤ 15 % | 6.5 % to 15 % for constant-g<sub>m</sub> stages |
-| Slew rate | ≥ 0.6 V/µs | 0.11 V/µs needed for the audio band |
-| THD, 1 kHz, full swing | ≤ 0.1 % | About 0.05 % in comparable designs |
-| CMRR | ≥ 70 dB | Comparable designs |
-| Supply current | ≤ 650 µA | Comparable designs |
+| Buffer error \|V<sub>out</sub> − V<sub>in</sub>\| | ≤ 1 mV | Offset of a trimmed CMOS op amp [9] |
+| Buffer gain flatness | ≤ 0.05 dB up to 500 kHz | Our choice, for the audio band (20 kHz) with margin |
+| Unity-gain frequency | ≥ 5 MHz | Required by the flatness target (f<sub>u</sub> ≥ 4.65 MHz, below); 6.4 MHz in [1, Table 1] |
+| Phase margin | ≥ 60° | 65° in [2, Table 1], 66° in [6, Table 3] |
+| DC open-loop gain | ≥ 70 dB | 73 dB at 1 kΩ and 100 pF [7, Table 1], 74 dB at 1 kΩ [6, Table 3]; 85–90 dB only at 10 kΩ [1], [3] |
+| G<sub>m</sub> variation over the input range | ≤ 15 % | 6.5 % to 15 % for constant-g<sub>m</sub> stages [4, Table V] |
+| Slew rate | ≥ 0.6 V/µs | [6, Table 3]; 0.11 V/µs is needed for the audio band |
+| THD, 1 kHz, full swing | ≤ 0.1 % | About 0.05 % in [3, Fig. 16] |
+| CMRR | ≥ 70 dB | [6, Table 3] |
+| Supply current | ≤ 650 µA | [2, Table 1] |
+
+For a single dominant pole, the buffer response is a single pole at the unity-gain frequency f<sub>u</sub>, so |A<sub>cl</sub>(f)| = 1/√(1 + (f/f<sub>u</sub>)<sup>2</sup>). Keeping this within 0.05 dB of unity at 500 kHz requires f<sub>u</sub> ≥ 500 kHz/0.108 ≈ 4.65 MHz. The DC gain target is limited by the load, since the output-stage gain is approximately g<sub>m,out</sub>R<sub>L</sub>.
 
 ## Architecture
 
+Our schematic of the op amp, drawn from the topology of Hogervorst et al. [1, Fig. 3] with our device names:
+
 ![Complete schematic](images/schematic.png)
+
+Our Virtuoso schematic with device sizes:
 
 ![Virtuoso schematic](images/virtuoso_schematic.png)
 
-The blocks together form the op amp of Hogervorst et al. (ISSCC 1994), adapted to a 1.8 V supply and a 2 kΩ, 50–100 pF load.
-
 ### Rail-to-rail input stage
 
-An NMOS pair (M3, M2, tail M0) and a PMOS pair (M22, M21, tail M23) are placed in parallel. Near ground only the PMOS pair conducts, near V<sub>DD</sub> only the NMOS pair, and both conduct in the overlap region in the middle. At 1.8 V the headroom for the overlap is small, so it sets the g<sub>m</sub>/I<sub>D</sub> of the input and tail devices.
+An NMOS pair (M3, M2, tail M0) and a PMOS pair (M22, M21, tail M23) are placed in parallel, the standard rail-to-rail input of [1]–[3]. Near ground only the PMOS pair conducts, near V<sub>DD</sub> only the NMOS pair, and both conduct in the overlap region in the middle. Both pairs operate together only if V<sub>DD</sub> ≥ V<sub>GS,n</sub> + V<sub>SG,p</sub> + V<sub>DS,sat,n</sub> + V<sub>SD,sat,p</sub> [6, Sec. 2.1]. At 1.8 V this margin is small, so it sets the g<sub>m</sub>/I<sub>D</sub> of the input and tail devices.
 
-- Input pairs at g<sub>m</sub>/I<sub>D</sub> = 15 with L = 1 µm and 10 µA per device, which gives G<sub>m</sub> ≈ 300 µS. Identical g<sub>m</sub>/I<sub>D</sub> and current for both pairs make g<sub>m,n</sub> = g<sub>m,p</sub> without further sizing adjustment, and the 1 µm length improves matching.
+- Input pairs at g<sub>m</sub>/I<sub>D</sub> = 15 with L = 1 µm and 10 µA per device, which gives G<sub>m</sub> ≈ 300 µS. Identical g<sub>m</sub>/I<sub>D</sub> and current for both pairs make g<sub>m,n</sub> = g<sub>m,p</sub> without further sizing adjustment. The 1 µm length improves matching, since input-referred offset is dominated by threshold mismatch, which scales inversely with √(WL).
 - Tail sources sized for V<sub>DS,sat</sub> = 0.1 V at L = 2 µm (g<sub>m</sub>/I<sub>D</sub> = 10.8), each carrying 20 µA.
 
 ### Constant-g<sub>m</sub> control
 
-Without control, G<sub>m</sub> in the overlap region is twice its value near the rails, so the unity-gain frequency and gain vary over each cycle of a large audio signal, which risks instability and causes distortion. Current switches (M30, M17) divert the tail current of the pair that is turning off into 1:k current mirrors (M29:M28, M16:M15), which feed it to the other pair.
+Without control, G<sub>m</sub> in the overlap region is twice its value near the rails, so the unity-gain frequency and gain vary over each cycle of a large audio signal, which risks instability and causes distortion [1], [2]. The current-switch technique of [1], [4] is used. Current switches (M30, M17) divert the tail current of the pair that is turning off into current mirrors (M29:M28, M16:M15), which feed it to the other pair.
 
-- **Mirror ratio.** The conventional 1:3 ratio assumes the square law, and weak inversion would need 1:1. At g<sub>m</sub>/I<sub>D</sub> = 15 the devices lie between these limits, so the ratio was derived from the simulated g<sub>m</sub> against I<sub>D</sub> of each input device, giving k<sub>n</sub> = 2.07 and k<sub>p</sub> = 2.13. **k = 2.1** is used for both mirrors.
+- **Mirror ratio.** The conventional 1:3 ratio of [1], [4, Sec. II.D] assumes the square law, and weak inversion would need 1:1 [4, Sec. II.C]. At g<sub>m</sub>/I<sub>D</sub> = 15 the devices lie between these limits, so we derived the ratio from the simulated g<sub>m</sub> against I<sub>D</sub> of each input device, requiring g<sub>m</sub>(10(1 + k) µA) = 2g<sub>0</sub>, where g<sub>0</sub> is the transconductance of one input device at 10 µA. This gave k<sub>n</sub> = 2.07 and k<sub>p</sub> = 2.13, and **k = 2.1** is used for both mirrors.
 - **Switches.** Each switch is as wide as the two devices of its pair together, so the handover happens at the switch gate voltage and both switches never conduct at once.
-- **Switch voltages.** The input was swept with both switches disabled to find the range over which each pair carries 95 % of its tail current, and v<sub>b5</sub> = 0.817 V and v<sub>b3</sub> = 1.129 V were placed inside this overlap so that each handover completes while its tail is still saturated.
+- **Switch voltages.** With both switches disabled, the input was swept to find the lowest input at which the NMOS pair carries 95 % of its tail current and the highest input at which the PMOS pair still does. v<sub>b5</sub> = 0.817 V and v<sub>b3</sub> = 1.129 V were placed inside this overlap so that each handover completes while its tail is still saturated.
 
 ### Folded-cascode summing stage
 
-The drains of each input pair fold into the branch near the opposite rail, so the input devices stay saturated over the full input range, which a telescopic cascode cannot provide. A floating current source (I<sub>F</sub> = 35 µA) keeps the output quiescent current constant over the input range. The cascodes use L = 0.5 µm to raise the first-stage output resistance and gain.
+The drains of each input pair fold into the branch near the opposite rail, so the input devices stay saturated over the full input range, which a telescopic cascode cannot provide. The floating current source of [1], [5] keeps the output quiescent current constant over the input range [5, Sec. II.B]; here I<sub>F</sub> = 35 µA. The cascodes use L = 0.5 µm to raise the first-stage output resistance, R<sub>out1</sub> ≈ (g<sub>m9</sub>r<sub>o9</sub>r<sub>o6</sub>) ∥ (g<sub>m11</sub>r<sub>o11</sub>r<sub>o10</sub>), and hence the first-stage gain A<sub>1</sub> = G<sub>m</sub>R<sub>out1</sub>.
 
 ### Feed-forward class-AB output stage
 
-Common-source output devices M13 (PMOS) and M14 (NMOS) let the output reach within 50 mV of either rail, which a source follower cannot. At V<sub>out</sub> = 0.05 V the output must sink 0.425 mA from the load. The class-AB control devices M27 and M25 are biased by a translinear loop, V<sub>SG13</sub> + V<sub>SG27</sub> = V<sub>SG31</sub> + V<sub>SG32</sub>, which sets the quiescent current by a width ratio (I<sub>q</sub> = I<sub>B</sub> W<sub>13</sub>/W<sub>31</sub>) with no additional feedback loop, and keeps a minimum current in the idle device to avoid crossover distortion. I<sub>q</sub> ≈ 250 µA.
+Common-source output devices M13 (PMOS) and M14 (NMOS) let the output reach within 50 mV of either rail, whereas a source follower loses one gate-source voltage at each rail [1], [6]. At V<sub>out</sub> = 0.05 V the output must sink (0.9 − 0.05)/2000 = 0.425 mA from the load.
+
+The class-AB control of [1], [5], [6] is used. The control devices M27 and M25 are biased by the translinear loop V<sub>SG13</sub> + V<sub>SG27</sub> = V<sub>SG31</sub> + V<sub>SG32</sub> [5, Eqs. (11)–(13)]. With M27 identical to M32 this gives V<sub>SG13</sub> = V<sub>SG31</sub>, so the quiescent current is set by a width ratio, I<sub>q</sub> = I<sub>B</sub> W<sub>13</sub>/W<sub>31</sub> [5, Eq. (13)], with no additional feedback loop, and a minimum current is kept in the idle device to avoid crossover distortion. Drain-induced barrier lowering raises the output current by about 1.2 times, so we adjusted the ratios in simulation to obtain I<sub>q</sub> ≈ 250 µA.
 
 ### Cascoded Miller compensation
 
-C<sub>4</sub> = C<sub>5</sub> = 3 pF are connected from the output to the sources of the cascodes M9 and M11. The cascode carries the compensation current to the high-impedance first-stage nodes, which splits the poles, removes the right-half-plane zero of plain Miller compensation and allows a higher unity-gain frequency for the same phase margin. f<sub>u</sub> = G<sub>m</sub> / 2π(C<sub>4</sub> + C<sub>5</sub>).
+The cascoded Miller compensation of [1] is used. C<sub>4</sub> = C<sub>5</sub> = 3 pF are connected from the output to the sources of the cascodes M9 and M11. The cascode carries the compensation current to the high-impedance first-stage nodes, which splits the poles and removes the right-half-plane zero of plain Miller compensation [1]. The unity-gain frequency is f<sub>u</sub> = G<sub>m</sub>/2π(C<sub>4</sub> + C<sub>5</sub>), and the second pole is approximately p<sub>2</sub> ≈ g<sub>m,out</sub>C<sub>c</sub>/(2πC<sub>1</sub>C<sub>L</sub>), higher than the conventional Miller value by about C<sub>c</sub>/C<sub>1</sub>, so a higher f<sub>u</sub> is reached for the same phase margin [1]. In [1, Table 1] this raised f<sub>u</sub> from 2.6 MHz to 6.4 MHz for the same current. We chose C<sub>c</sub> = 3 pF as about ten times the parasitic capacitance at each folding node, and I<sub>q</sub> ≈ 250 µA to keep p<sub>2</sub> at two to three times f<sub>u</sub> with 100 pF.
 
 ## Device Sizes and Bias
+
+Sized with the g<sub>m</sub>/I<sub>D</sub> method [8] from our simulated g<sub>m</sub>/I<sub>D</sub>, I<sub>D</sub>/W and g<sub>m</sub>/g<sub>ds</sub> curves of the SCL nmos_18 and pmos_18 devices.
 
 | Role | Devices | W/L (µm) | g<sub>m</sub>/I<sub>D</sub> |
 |---|---|---|---|
@@ -95,7 +105,7 @@ Bias voltages (V): v<sub>bn</sub> = 0.553, v<sub>bp</sub> = 1.239, v<sub>cn</sub
 
 ## Results
 
-All results are Spectre simulations in unity-gain configuration with R<sub>L</sub> = 2 kΩ to 0.9 V and C<sub>L</sub> = 50, 75 and 100 pF. The worst case over the three loads is listed.
+All results are our Spectre simulations in unity-gain configuration with R<sub>L</sub> = 2 kΩ to 0.9 V and C<sub>L</sub> = 50, 75 and 100 pF. The worst case over the three loads is listed.
 
 | Parameter | Target | Achieved (worst case) | Status |
 |---|---|---|---|
@@ -120,7 +130,9 @@ All results are Spectre simulations in unity-gain configuration with R<sub>L</su
 | THD, 1 kHz, full swing (%) | 0.0046 | 0.0046 | 0.0048 |
 | Slew rate (V/µs) | 6.90 | 6.93 | 6.94 |
 
-**Input transconductance against input common-mode voltage.** The sum stays within 10 % from 0.05 V to 1.75 V, with two small maxima at the handovers.
+CMRR = A<sub>dm</sub> − A<sub>cm</sub> = 80.43 dB − 2.50 dB = 77.9 dB. Supply current measured in open loop at V<sub>CM</sub> = 0.9 V. Slew rate measured between 10 % and 90 % of a 0 to 1.8 V input step.
+
+**Input transconductance against input common-mode voltage.** The sum stays within 10 % from 0.05 V to 1.75 V, inside the 6.5 % to 15 % reported in [4]. The two small maxima are at the handovers, where the arriving pair conducts at a high g<sub>m</sub>/I<sub>D</sub> while the leaving pair loses k times as much current at a lower one.
 
 ![gm against VCM](images/gm_vs_vcm.png)
 
@@ -142,7 +154,7 @@ All results are Spectre simulations in unity-gain configuration with R<sub>L</su
 
 ## Design Iterations
 
-The first cut used input pairs at g<sub>m</sub>/I<sub>D</sub> = 18, tails at g<sub>m</sub>/I<sub>D</sub> ≈ 15 and the conventional 1:3 mirrors. Its constant-g<sub>m</sub> control already worked (10 % variation), with a 10.0 MHz unity-gain frequency and 66.6° phase margin, but the DC gain was only about 46 dB, so the buffer error grew to about −8 mV at 1.75 V. The final design reached 79.3 dB and 0.18 mV through the following changes.
+The first design used input pairs at g<sub>m</sub>/I<sub>D</sub> = 18, tails at g<sub>m</sub>/I<sub>D</sub> ≈ 15 and the conventional 1:3 mirrors. Its constant-g<sub>m</sub> control already gave 10 % variation, with a 10.0 MHz unity-gain frequency and 66.6° phase margin, but the DC gain was only about 46 dB, so the buffer error grew to about −8 mV at 1.75 V. The final design reached 79.3 dB and 0.18 mV through the following changes.
 
 - **Mirror ratio.** With 1:3 mirrors the pair remaining at a rail received too much current and over-compensated G<sub>m</sub>. The ratio of 1:2.1 derived from the simulated device characteristic brought the rail values close to the overlap value.
 - **Input devices.** g<sub>m</sub>/I<sub>D</sub> = 15 was chosen over 18. At 18 the overlap is wider, but the devices are closer to weak inversion, where the required k depends more strongly on process.
@@ -151,12 +163,20 @@ The first cut used input pairs at g<sub>m</sub>/I<sub>D</sub> = 18, tails at g<s
 
 ## References
 
-1. R. Hogervorst, J. P. Tero, R. G. H. Eschauzier and J. H. Huijsing, "A compact power-efficient 3 V CMOS rail-to-rail input/output operational amplifier for VLSI cell libraries," *IEEE ISSCC Dig. Tech. Papers*, 1994, pp. 244–245.
-2. J. H. Botma, R. J. Wiegerink, S. L. J. Gierkink and R. F. Wassenaar, "Rail-to-rail constant-Gm input stage and class AB output stage for low-voltage CMOS op amps," *Analog Integr. Circuits Signal Process.*, vol. 6, pp. 121–133, 1994.
-3. S. Sakurai and M. Ismail, "Robust design of rail-to-rail CMOS operational amplifiers for a low power supply voltage," *IEEE J. Solid-State Circuits*, vol. 31, no. 2, pp. 146–156, Feb. 1996.
-4. M. K. Hati and T. K. Bhattacharyya, "A power efficient and constant-gm 1.8 V CMOS operational transconductance amplifier with rail-to-rail input and output ranges for charge pump in phase-locked loop," *Proc. ICDCS*, 2012.
-5. Y. Zhang, Q. Meng, Z. Wang and S. Chen, "Constant-gm low-power rail-to-rail operational amplifier," *Proc. WCSP*, 2009.
-6. J. Citakovic et al., "A 0.8 V, 7 µA, rail-to-rail input/output, constant Gm operational amplifier in standard digital 0.18 µm CMOS," *Proc. NORCHIP*, 2005, pp. 54–57.
-7. G. C. Cardarilli et al., "A low-voltage low-power rail-to-rail constant-Gm adaptive biased CMOS operational amplifier," *Proc. ICM*, 1998.
-8. P. G. A. Jespers and B. Murmann, *Systematic Design of Analog CMOS Circuits Using Pre-Computed Lookup Tables*, Cambridge Univ. Press, 2017.
-9. Analog Devices, "Op amp input offset voltage," Tutorial MT-037, Rev. 0, Oct. 2008.
+[1] R. Hogervorst, J. P. Tero, R. G. H. Eschauzier and J. H. Huijsing, "A compact power-efficient 3 V CMOS rail-to-rail input/output operational amplifier for VLSI cell libraries," in *IEEE ISSCC Dig. Tech. Papers*, 1994, pp. 244–245.
+
+[2] J. H. Botma, R. J. Wiegerink, S. L. J. Gierkink and R. F. Wassenaar, "Rail-to-rail constant-Gm input stage and class AB output stage for low-voltage CMOS op amps," *Analog Integr. Circuits Signal Process.*, vol. 6, pp. 121–133, 1994.
+
+[3] S. Sakurai and M. Ismail, "Robust design of rail-to-rail CMOS operational amplifiers for a low power supply voltage," *IEEE J. Solid-State Circuits*, vol. 31, no. 2, pp. 146–156, Feb. 1996.
+
+[4] M. K. Hati and T. K. Bhattacharyya, "A power efficient and constant-gm 1.8 V CMOS operational transconductance amplifier with rail-to-rail input and output ranges for charge pump in phase-locked loop," in *Proc. ICDCS*, 2012.
+
+[5] Y. Zhang, Q. Meng, Z. Wang and S. Chen, "Constant-gm low-power rail-to-rail operational amplifier," in *Proc. WCSP*, 2009.
+
+[6] J. Citakovic et al., "A 0.8 V, 7 µA, rail-to-rail input/output, constant Gm operational amplifier in standard digital 0.18 µm CMOS," in *Proc. NORCHIP*, 2005, pp. 54–57.
+
+[7] G. C. Cardarilli et al., "A low-voltage low-power rail-to-rail constant-Gm adaptive biased CMOS operational amplifier," in *Proc. ICM*, 1998.
+
+[8] P. G. A. Jespers and B. Murmann, *Systematic Design of Analog CMOS Circuits Using Pre-Computed Lookup Tables*. Cambridge, U.K.: Cambridge Univ. Press, 2017.
+
+[9] Analog Devices, "Op amp input offset voltage," Tutorial MT-037, Rev. 0, Oct. 2008. [Online]. Available: https://www.analog.com/media/en/training-seminars/tutorials/MT-037.pdf
