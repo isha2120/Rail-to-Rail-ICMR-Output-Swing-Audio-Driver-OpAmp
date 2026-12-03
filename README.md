@@ -5,7 +5,7 @@
 🗓️ Oct '26 – Nov '26<br>
 📄 [Detailed report (PDF)](docs/Detailed_Report.pdf) for the complete design write-up
 
-A rail-to-rail input/output op amp at a 1.8 V supply for a battery-powered audio driver, driving 2 kΩ with 50 pF to 100 pF. Developed for EE 651 CMOS Analog IC Design at IIT Gandhinagar by Ineesha Sankar and Anuj Choithani; all design, sizing, simulation and documentation were done jointly, for the entire circuit.
+A two-stage **rail-to-rail input/output CMOS operational amplifier** in SCL 180 nm CMOS at a 1.8 V supply, designed as the driver of a battery-powered audio system. It uses complementary differential pairs, constant-g<sub>m</sub> current control, a folded-cascode summing stage and a feed-forward class-AB output stage with cascoded Miller compensation. Developed for EE 651 CMOS Analog IC Design at IIT Gandhinagar under the ADI mentorship program.
 
 ## Reading Guide
 
@@ -42,7 +42,7 @@ The amplifier is evaluated as a unity-gain buffer, with its output tied to its i
 
 The constraints serve the following purposes.
 
-- **Buffer error.** Measures the input range directly. While the input stage works and the gain is high, the output follows the input; the ICMR is the range over which the error stays within 1 mV, the offset a trimmed op amp would show anyway.
+- **Buffer error.** Measures the input range directly. While the input stage works and the gain is high, the output follows the input; the ICMR is the range over which the error stays within 1 mV, the offset a trimmed op amp would typically still show.
 - **Gain flatness and unity-gain frequency.** With one dominant pole the buffer gain is 1/√(1 + (f/f<sub>u</sub>)<sup>2</sup>), so staying within 0.05 dB at 500 kHz needs f<sub>u</sub> ≥ 500 kHz/0.108 ≈ 4.65 MHz.
 - **Phase margin.** Keeps the buffer, the worst case for stability since its feedback factor is one, free of ringing and peaking for every load capacitance.
 - **DC gain.** Sets how closely the output follows the input; in a buffer the error changes by about 1/A<sub>OL</sub> of the change in input. The output-stage gain is about g<sub>m,out</sub>R<sub>L</sub>, so a 2 kΩ load caps the achievable gain.
@@ -52,7 +52,7 @@ The constraints serve the following purposes.
 
 ## Architecture
 
-Our schematic of the op amp, drawn from the topology of Hogervorst et al. [1, Fig. 3] with our device names.
+Our schematic of the op amp, designed based on  the topology of Hogervorst et al. [1, Fig. 3].
 
 <img src="images/schematic.png" alt="Complete schematic" width="760">
 
